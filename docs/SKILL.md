@@ -1,17 +1,18 @@
 ---
 name: bulwark
-description: "Kernel-boundary file-read gate for AI agent process trees — pause a protected file open at the Linux kernel and decide before any bytes reach the agent"
+description: "Kernel-boundary file-read gate for AI agent process trees — pause a protected file open at the kernel on Linux or macOS and decide before any bytes reach the agent"
 user-invocable: false
-metadata: {"requires":{"bins":["bulwark"]},"platform":["linux"]}
+metadata: {"requires":{"bins":["bulwark"]},"platform":["linux","macos"]}
 ---
 
 # bulwark
 
 A read gate for AI agent process trees. Launch an agent under Bulwark; when any
-process in its tree opens a protected file, the Linux kernel pauses the open and
-Bulwark decides — deny, or ask a human off-band — before a single byte reaches
-the agent. Decisions are by inode, so a rename or symlink to a protected file is
-still gated. Linux only (fanotify / Landlock); requires root.
+process in its tree opens a protected file, the kernel pauses the open and
+Bulwark decides — deny, or on Linux ask a human off-band — before a single byte
+reaches the agent. Decisions are by inode, so a rename or symlink to a protected
+file is still gated. Linux (fanotify / Landlock) and macOS (Endpoint Security);
+requires root.
 
 **This tool is agent-operable on purpose.** An orchestrator agent dispatching a
 sub-agent onto a sensitive host uses Bulwark to clamp what that sub-agent can
@@ -19,12 +20,10 @@ read — see "What this does NOT do" for the one rule that makes that safe.
 
 ## Install
 
-```bash
-curl -fsSL https://github.com/obstalabs/bulwark-dist/releases/latest/download/bulwark-<version>-<arch>-unknown-linux-gnu.tar.gz | tar xz
-sudo install -m 0755 bulwark /usr/local/bin/bulwark
-```
-
-Browse releases at https://github.com/obstalabs/bulwark-dist/releases/latest.
+Current releases and install steps live with the source:
+https://github.com/obstalabs/bulwark (releases:
+https://github.com/obstalabs/bulwark/releases/latest). The builds in this
+repository stop at 0.7.1.
 
 ## Commands
 
@@ -183,7 +182,7 @@ consent socket of a running `bulwark run --consent socket`.
   scrub bytes already read.
 - **Does not monitor a process it did not launch**, or a file descriptor opened
   before the gate was installed.
-- **Does not execute on macOS or Windows.** Linux only (fanotify / Landlock).
+- **Does not execute on Windows.** Linux and macOS only.
 - **Does not own the host's trust.** It reduces what an *agent* can access; the
   same root that runs it can stop it. A deliberate boundary, not a defense against
   a malicious administrator.
