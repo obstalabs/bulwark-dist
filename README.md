@@ -61,9 +61,8 @@ It does one thing: gate the read at the kernel.
 ## Requirements
 
 - **Linux and macOS.** Linux uses the fanotify gate; macOS uses the same local
-  gate via Apple Endpoint Security. macOS builds are Obsta-signed and notarized,
-  installable with `brew install obstalabs/tap/bulwark` or the direct `.pkg`
-  (below).
+  gate via Apple Endpoint Security. macOS builds are Obsta-signed and notarized
+  (see [Install](#install)).
 - **Root** — Linux needs `CAP_SYS_ADMIN` for the fanotify gate (Landlock for
   `--hardened`); macOS needs root plus Full Disk Access for the Endpoint Security
   gate. The macOS kernel gate is a signed component installed alongside the CLI;
@@ -222,40 +221,15 @@ profiles, `allow`/`deny`, `audit`, and `base-set`.
 
 ## Install
 
-### Homebrew (Linux & macOS)
+Current releases, checksums and install steps live with the source, at
+[obstalabs/bulwark](https://github.com/obstalabs/bulwark#readme)
+([latest release](https://github.com/obstalabs/bulwark/releases/latest)). The
+builds in this repository stop at 0.7.1.
+
+With Homebrew (Linux & macOS), and follow the notes it prints:
 
 ```sh
 brew install obstalabs/tap/bulwark
-```
-
-On macOS the formula installs the notarized CLI. The kernel gate is a separate
-signed Endpoint Security component — run `bulwark doctor` for setup.
-
-### macOS — direct notarized package
-
-For an offline-trusted install (signed, notarized, and stapled), download the
-`.pkg` for your architecture from the
-[latest release](https://github.com/obstalabs/bulwark-dist/releases/latest):
-
-```sh
-# Apple Silicon: bulwark-<version>-aarch64-apple-darwin.pkg
-# Intel:         bulwark-<version>-x86_64-apple-darwin.pkg
-sudo installer -pkg bulwark-<version>-<arch>-apple-darwin.pkg -target /
-bulwark --version
-```
-
-Or via Homebrew cask: `brew install --cask obstalabs/tap/bulwark`.
-
-### Linux — release tarball
-
-Download the archive for your architecture from the
-[latest release](https://github.com/obstalabs/bulwark-dist/releases/latest),
-verify the checksum, and place `bulwark` on your `PATH`:
-
-```sh
-tar xzf bulwark-<version>-<arch>-unknown-linux-gnu.tar.gz
-sudo install -m 0755 bulwark /usr/local/bin/bulwark
-bulwark --version
 ```
 
 ## Editions
